@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Question</title>
+    <style>
+        /* Center everything on the screen */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fce4ec; /* Light pink background */
+            font-family: 'Arial', sans-serif;
+            overflow: hidden; /* Prevents scrollbars */
+        }
+
+        /* The class for all the floating names */
+        .floating-name {
+            position: fixed;
+            font-size: 30px; 
+            font-family: 'Brush Script MT', 'Comic Sans MS', cursive;
+            font-weight: bold;
+            z-index: 15; 
+            white-space: nowrap;
+            pointer-events: none; /* Prevents them from blocking clicks */
+        }
+
+        /* Style the GIF */
+        img {
+            max-width: 300px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        /* Style the text */
+        .message {
+            font-size: 32px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: #d81b60;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* Container to hold the buttons */
+        .buttons {
+            display: flex;
+            gap: 20px;
+            z-index: 10; 
+        }
+
+        /* Style both buttons */
+        button {
+            width: 120px;
+            height: 50px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            box-sizing: border-box; 
+            transition: 0.1s; 
+        }
+
+        #yes-btn { background-color: #4CAF50; }
+        #no-btn { background-color: #f44336; }
+    </style>
+</head>
+<body>
+
+    <img id="main-gif" src="ask-bear.gif" alt="Cute Bear">
+
+    <div class="message" id="text-message">Will you be mine?</div>
+
+    <div class="buttons" id="button-container">
+        <button id="yes-btn">Yes</button>
+        <button id="no-btn">No</button>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const textMessage = document.getElementById('text-message');
+        const mainGif = document.getElementById('main-gif');
+        const buttonContainer = document.getElementById('button-container');
+
+        // Function to make the "No" button dodge the mouse
+        noBtn.addEventListener('mouseover', function() {
+            noBtn.style.position = 'fixed';
+            
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        });
+
+        const namesList = [];
+        const totalNames = 25; 
+
+        // A beautiful palette of romantic colors
+        const colors = ['#d81b60', '#ff4081', '#f50057', '#c2185b', '#e91e63', '#9c27b0', '#ba68c8', '#ff8a80'];
+
+        function animateNames() {
+            namesList.forEach(item => {
+                const rect = item.element.getBoundingClientRect();
+                
+                // Bounce off the walls
+                if (item.x + rect.width >= window.innerWidth || item.x <= 0) {
+                    item.speedX = -item.speedX;
+                }
+                if (item.y + rect.height >= window.innerHeight || item.y <= 0) {
+                    item.speedY = -item.speedY;
+                }
+
+                // Move the element
+                item.x += item.speedX;
+                item.y += item.speedY;
+
+                item.element.style.left = `${item.x}px`;
+                item.element.style.top = `${item.y}px`;
+            });
+            requestAnimationFrame(animateNames);
+        }
+
+        // What happens when "Yes" is clicked
+        yesBtn.addEventListener('click', function() {
+            textMessage.innerHTML = "I Love You!";
+            mainGif.src = "happy-bear.gif";
+            buttonContainer.style.display = 'none';
+            
+            // Generate multiple names
+            for (let i = 0; i < totalNames; i++) {
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'floating-name';
+                nameDiv.innerText = 'Swastika 💖';
+                
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                nameDiv.style.color = randomColor;
+
+                const randomScale = (Math.random() * 0.5) + 0.8; 
+                nameDiv.style.transform = `scale(${randomScale})`;
+
+                document.body.appendChild(nameDiv);
+
+                // *** THIS IS THE PART THAT CHANGED ***
+                // Lowered the numbers here so it moves much slower and smoother!
+                let sX = (Math.random() * 1) + 0.5; 
+                let sY = (Math.random() * 1) + 0.5;
+                
+                sX *= Math.random() > 0.5 ? 1 : -1; 
+                sY *= Math.random() > 0.5 ? 1 : -1;
+
+                namesList.push({
+                    element: nameDiv,
+                    x: Math.random() * (window.innerWidth - 150),
+                    y: Math.random() * (window.innerHeight - 50),
+                    speedX: sX,
+                    speedY: sY
+                });
+            }
+            
+            animateNames();
+        });
+    </script>
+</body>
+</html>
